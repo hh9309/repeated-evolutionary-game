@@ -1,0 +1,6 @@
+{
+  "name": "囚徒困境与重复博弈实验室",
+  "description": "囚徒困境与重复博弈交互式实验室：包含经典博弈模型、策略沙盒对决、多智能体强化学习(MARL)演化、演化博弈群落动态、经典商业与政治案例库、Python/RL代码引擎、AI行为诊断与实验报告导出。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
