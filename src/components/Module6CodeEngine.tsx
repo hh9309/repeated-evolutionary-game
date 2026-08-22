@@ -65,6 +65,7 @@ export const Module6CodeEngine: React.FC<Module6Props> = ({ matrix }) => {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('axelrod_tournament');
   const [rounds, setRounds] = useState<number>(30);
   const [copied, setCopied] = useState<boolean>(false);
+  const [copiedPip, setCopiedPip] = useState<boolean>(false);
   const [consoleOutput, setConsoleOutput] = useState<string>('');
   const [isRunning, setIsRunning] = useState<boolean>(false);
 
@@ -87,6 +88,12 @@ export const Module6CodeEngine: React.FC<Module6Props> = ({ matrix }) => {
     navigator.clipboard.writeText(generatedCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCopyPip = () => {
+    navigator.clipboard.writeText(template.pipCommand);
+    setCopiedPip(true);
+    setTimeout(() => setCopiedPip(false), 2000);
   };
 
   const handleDownloadPy = () => {
@@ -314,42 +321,67 @@ export const Module6CodeEngine: React.FC<Module6Props> = ({ matrix }) => {
   return (
     <div className="space-y-6">
       {/* Title Header Card */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-extrabold text-slate-900 flex items-center space-x-2">
-            <Code className="w-5 h-5 text-indigo-600" />
-            <span>6. Python / RL 代码引擎与一键在线模拟器</span>
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            原生支持 Axelrod 锦标赛、Nashpy 求解器、Gymnasium MARL 与 Ray RLLib。内置前端纯 JS 执行内核，无任何外部依赖，完全兼容 GitHub & Netlify 部署。
-          </p>
-        </div>
-
-        {/* Template Selector & Controls */}
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
-            <span className="text-xs font-bold text-slate-500 pl-1">对局轮数:</span>
-            <input
-              type="number"
-              min={10}
-              max={100}
-              value={rounds}
-              onChange={(e) => setRounds(Number(e.target.value))}
-              className="w-16 bg-white text-xs font-mono font-bold px-2 py-1 rounded-lg border border-slate-300 text-slate-800 text-center"
-            />
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900 flex items-center space-x-2">
+              <Code className="w-5 h-5 text-indigo-600" />
+              <span>6. Python / RL 代码引擎与一键在线模拟器</span>
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              支持 Axelrod 锦标赛、Nashpy 求解器、Gymnasium MARL 与 Ray RLLib。内置项目内纯 JS 逻辑仿真内核 + 项目外零依赖原生兼容层。
+            </p>
           </div>
 
-          <select
-            value={selectedTemplateId}
-            onChange={(e) => setSelectedTemplateId(e.target.value)}
-            className="px-3 py-2 text-xs font-bold bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-900 focus:outline-none cursor-pointer"
-          >
-            {CODE_TEMPLATES.map((t) => (
-              <option key={t.id} value={t.id}>
-                [{t.library}] {t.title}
-              </option>
-            ))}
-          </select>
+          {/* Template Selector & Controls */}
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+              <span className="text-xs font-bold text-slate-500 pl-1">对局轮数:</span>
+              <input
+                type="number"
+                min={10}
+                max={100}
+                value={rounds}
+                onChange={(e) => setRounds(Number(e.target.value))}
+                className="w-16 bg-white text-xs font-mono font-bold px-2 py-1 rounded-lg border border-slate-300 text-slate-800 text-center"
+              />
+            </div>
+
+            <select
+              value={selectedTemplateId}
+              onChange={(e) => setSelectedTemplateId(e.target.value)}
+              className="px-3 py-2 text-xs font-bold bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-900 focus:outline-none cursor-pointer"
+            >
+              {CODE_TEMPLATES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  [{t.library}] {t.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Dual Mode Compatibility Notice */}
+        <div className="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div className="flex items-center space-x-2 text-emerald-800">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              <strong>双模全兼容引擎 (内外畅跑)：</strong>
+              代码已内置零依赖原生 Python 智能降级层。直接复制到外部 <strong>Spyder / VS Code / Jupyter / temp.py</strong> 中无需预先 pip install 即可秒速运行，彻底告别 <code className="bg-emerald-100/80 px-1 py-0.5 rounded font-mono text-[11px] text-emerald-900">ModuleNotFoundError</code>！
+            </span>
+          </div>
+          <div className="flex items-center space-x-2 shrink-0">
+            <span className="text-[11px] text-slate-500 font-mono hidden md:inline">
+              可选官方库: {template.pipCommand}
+            </span>
+            <button
+              onClick={handleCopyPip}
+              className="px-2.5 py-1 bg-white hover:bg-slate-50 text-emerald-700 font-bold rounded-lg border border-emerald-300 flex items-center space-x-1 text-[11px] transition shadow-2xs cursor-pointer"
+            >
+              {copiedPip ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedPip ? '已复制 pip 命令' : '复制 pip 命令'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -358,7 +390,7 @@ export const Module6CodeEngine: React.FC<Module6Props> = ({ matrix }) => {
         {/* Left Column: Editable/Viewable Code Snippet */}
         <div className="lg:col-span-7 bg-slate-950 text-slate-100 p-6 rounded-2xl border border-slate-800 shadow-sm space-y-4 font-mono flex flex-col justify-between">
           <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3 text-xs">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3 text-xs flex-wrap gap-2">
               <span className="text-amber-400 font-bold flex items-center space-x-1.5">
                 <Layers className="w-4 h-4 text-amber-400" />
                 <span>{template.title} ({template.library})</span>
@@ -366,10 +398,10 @@ export const Module6CodeEngine: React.FC<Module6Props> = ({ matrix }) => {
               <div className="flex items-center space-x-2">
                 <button
                   onClick={handleCopyCode}
-                  className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 flex items-center space-x-1 text-[11px] transition cursor-pointer"
+                  className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg border border-indigo-500 flex items-center space-x-1 text-[11px] transition cursor-pointer shadow-sm"
                 >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copied ? '已复制' : '复制 Python'}</span>
+                  {copied ? <Check className="w-3.5 h-3.5 text-white" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? '已复制 (即拷即跑)' : '复制完整 Python 代码'}</span>
                 </button>
 
                 <button
@@ -389,7 +421,7 @@ export const Module6CodeEngine: React.FC<Module6Props> = ({ matrix }) => {
 
           <div className="pt-3 border-t border-slate-900 text-[11px] text-slate-400 flex items-center justify-between">
             <span>当前策略匹配收益: T={matrix.T}, R={matrix.R}, P={matrix.P}, S={matrix.S}</span>
-            <span className="text-emerald-400 font-mono">Status: Ready</span>
+            <span className="text-emerald-400 font-mono">Status: Ready (Zero-Dep Fallback Ready)</span>
           </div>
         </div>
 
